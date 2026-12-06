@@ -30,7 +30,7 @@ import {
   GameState,
   SavedMatchSummary,
 } from './types/darts';
-import { playDartImpactSound } from './utils/sound';
+import { playDartImpactSound, prepareSounds, type Impact } from './utils/sound';
 import {
   appendMatchToArchive,
   clearMatchArchive,
@@ -78,12 +78,18 @@ export default function App() {
     saveActiveMatch(gameState);
   }, [gameState]);
 
+  const [moment, setMoment] = useState<{id: string; title: string; detail: string} | null>(null);
+  useEffect(() => {
+    if (!moment) return;
+    const timeout = window.setTimeout(() => setMoment(null), 1650);
+    return () => window.clearTimeout(timeout);
+  }, [moment]);
+
   const toggleSound = () => {
-    setSoundEnabled((prev) => {
-      const next = !prev;
-      saveSoundEnabled(next);
-      return next;
-    });
+    const enabled = !soundEnabled;
+    setSoundEnabled(enabled);
+    saveSoundEnabled(enabled);
+    if (enabled) playDartImpactSound(true, 'double');
   };
 
   const archiveFinishedMatch = (finishedState: GameState) => {
@@ -110,6 +116,7 @@ export default function App() {
   };
 
   const handleStartMatch = (config: GameConfig) => {
+    setMoment(null);
     saveLastConfig(config);
     setLastConfig(config);
     const fresh = createInitialGameState(config);
@@ -144,6 +151,7 @@ export default function App() {
     if (!gameState || gameState.status === 'FINISHED' || gameState.currentTurn.turnEnded) {
       return;
     }
+    if (soundEnabled) prepareSounds();
     setSelectedTarget(target);
     setSingleRingHint(hint);
   };
@@ -152,34 +160,52 @@ export default function App() {
     if (!gameState || gameState.status === 'FINISHED' || gameState.currentTurn.turnEnded) {
       return;
     }
+    if (soundEnabled) prepareSounds();
     setSelectedTarget(25);
   };
 
-  const handleThrowDart = (target: DartTarget, multiplier: DartMultiplier) => {
+  const handleThrowDart = (target: DartTarget, multiplier: DartMultiplier, ring = singleRingHint) => {
     if (!gameState || gameState.status === 'FINISHED' || gameState.currentTurn.turnEnded) {
       return;
     }
     const nextState = applyDartThrow(gameState, {
       target,
       multiplier,
-      preferredSingleRing: target >= 1 && target <= 20 ? singleRingHint : undefined,
+      preferredSingleRing: target >= 1 && target <= 20 ? ring : undefined,
     });
     const lastDart = nextState.currentTurn.darts[nextState.currentTurn.darts.length - 1];
 
+    const team = nextState.teams[gameState.activeTeamIndex];
+    const perfect = nextState.currentTurn.darts.length === 3 &&
+      nextState.currentTurn.darts.every(dart => dart.target === 20 && dart.multiplier === 3);
+    let kind: Impact = 'single';
+    let title = '';
+    let detail = lastDart.label;
     if (nextState.status === 'FINISHED') {
-      playDartImpactSound(soundEnabled, 'win');
+      kind = 'win';
+      title = '¡Victoria!';
+      detail = team.name;
       archiveFinishedMatch(nextState);
-    } else if (lastDart?.causedBust) {
-      playDartImpactSound(soundEnabled, 'bust');
+    } else if (lastDart.causedBust) {
+      kind = 'bust';
+      title = 'Te pasaste';
+    } else if (perfect) {
+      kind = 'perfect';
+      title = '¡Pleno!';
+      detail = '180 · Tres triples de 20';
+    } else if (target === 25 && multiplier === 2) {
+      kind = 'bull';
+      title = 'Bullseye';
+      detail = 'Centro doble · 50';
     } else if (target === 0) {
-      playDartImpactSound(soundEnabled, 'miss');
-    } else if (multiplier === 3) {
-      playDartImpactSound(soundEnabled, 'triple');
-    } else if (multiplier === 2) {
-      playDartImpactSound(soundEnabled, 'double');
-    } else {
-      playDartImpactSound(soundEnabled, 'single');
+      kind = 'miss';
+    } else if (multiplier > 1) {
+      kind = multiplier === 3 ? 'triple' : 'double';
+      title = multiplier === 3 ? '¡Triple!' : '¡Doble!';
+      detail = target + ' × ' + multiplier;
     }
+    playDartImpactSound(soundEnabled, kind);
+    setMoment(title ? {id: lastDart.id, title, detail} : null);
 
     setGameState(nextState);
     setSelectedTarget(null);
@@ -193,12 +219,14 @@ export default function App() {
     if (!gameState || gameState.status === 'FINISHED') return;
     setSelectedTarget(null);
     setMenuOpen(false);
+    setMoment(null);
     setGameState(advanceTurn(gameState));
   };
 
   const handleUndo = () => {
     if (!gameState || gameState.history.length === 0) return;
     setSelectedTarget(null);
+    setMoment(null);
     const restored = undoLastAction(gameState);
     setGameState(restored);
     if (view === 'SUMMARY' && restored.status === 'PLAYING') {
@@ -286,7 +314,7 @@ export default function App() {
             <TurnHeader state={gameState} onOpenMenu={() => setMenuOpen(true)} />
 
             {/* 2. Protagonist Regulation Dartboard (scales dynamically to fill remaining viewport height) */}
-            <main className="flex-1 min-h-0 flex items-center justify-center px-1.5 py-1">
+            <main className="board-stage relative flex-1 min-h-0 flex items-center justify-center px-1.5 py-1">
               <DartboardSVG
                 selectedTarget={selectedTarget}
                 currentTurnDarts={turnDarts}
@@ -294,6 +322,9 @@ export default function App() {
                 onSelectNumber={handleSelectNumber}
                 onSelectBull={handleSelectBull}
               />
+              {moment && <div key={moment.id} role="status" className="impact-call">
+                <strong>{moment.title}</strong><span>{moment.detail}</span>
+              </div>}
             </main>
 
             {/* 3. Bottom Thumb Dock: 3 Impacts + Safe Controls */}

@@ -128,9 +128,10 @@ export const DartboardSVG: React.FC<DartboardSVGProps> = ({
       <svg
         viewBox="-240 -240 480 480"
         className="w-full h-full max-w-full max-h-full aspect-square block touch-manipulation drop-shadow-[0_8px_18px_rgba(9,37,26,0.28)]"
-        role="img"
+        role="group"
         aria-label="Diana reglamentaria interactiva"
       >
+        <defs><linearGradient id="tungsten"><stop stopColor="#566064"/><stop offset=".38" stopColor="#f4f4e9"/><stop offset=".68" stopColor="#9babad"/><stop offset="1" stopColor="#40494a"/></linearGradient></defs>
         <circle cx={0} cy={0} r={R_BOARD_EDGE + 2} fill="#09241A" />
         <circle
           cx={0}
@@ -298,74 +299,15 @@ export const DartboardSVG: React.FC<DartboardSVGProps> = ({
             return (
               <g key={dart.id} transform={`translate(${x.toFixed(2)}, ${y.toFixed(2)})`}>
                 <g className="animate-dart-stick">
-                  <ellipse
-                    cx={2.8}
-                    cy={2.2}
-                    rx={5}
-                    ry={2.8}
-                    fill="rgba(9, 24, 18, 0.58)"
-                  />
-                  <circle
-                    cx={0}
-                    cy={0}
-                    r={3.2}
-                    fill="#FAF6EC"
-                    stroke="#09251A"
-                    strokeWidth="1.3"
-                  />
-                  <line
-                    x1={0}
-                    y1={0}
-                    x2={13}
-                    y2={-22}
-                    stroke="#C59B43"
-                    strokeWidth="3.6"
-                    strokeLinecap="round"
-                  />
-                  <line
-                    x1={2}
-                    y1={-3.5}
-                    x2={11}
-                    y2={-18.5}
-                    stroke="#F4EFE2"
-                    strokeWidth="1.2"
-                    strokeLinecap="round"
-                    opacity="0.7"
-                  />
-                  <polygon
-                    points="11,-18 19,-35 27,-28 16,-15"
-                    fill="#D33A25"
-                    stroke="#FAF6EC"
-                    strokeWidth="1.2"
-                    strokeLinejoin="round"
-                  />
-                  <polygon
-                    points="11,-18 9,-31 19,-35 15,-21"
-                    fill="#0F3829"
-                    stroke="#FAF6EC"
-                    strokeWidth="1.1"
-                    strokeLinejoin="round"
-                  />
-                  <circle
-                    cx={18}
-                    cy={-26.5}
-                    r={7.2}
-                    fill="#FAF6EC"
-                    stroke="#0F3829"
-                    strokeWidth="1.2"
-                  />
-                  <text
-                    x={18}
-                    y={-26.2}
-                    textAnchor="middle"
-                    dominantBaseline="central"
-                    fill="#0F3829"
-                    fontFamily="IBM Plex Mono, monospace"
-                    fontWeight="700"
-                    fontSize="9.8"
-                  >
-                    {idx + 1}
-                  </text>
+                  <g transform={`rotate(${32 + idx * 6})`}>
+                    <path d="M0 0 L-1.1 -12 L1.1 -12 Z" fill="#cad2d4" stroke="#354146" strokeWidth=".45"/>
+                    <path d="M-1 -10 Q-3.6 -12 -3 -20 L-2 -28 L2 -28 L3 -20 Q3.6 -12 1 -10Z" fill="url(#tungsten)" stroke="#273539" strokeWidth=".65"/>
+                    {[-14,-17,-20,-23,-26].map(y => <path key={y} d={`M-2.2 ${y} h4.4`} stroke="#495352" strokeWidth=".9"/>)}
+                    <path d="M0 -27 L0 -47" stroke="#272d2c" strokeWidth="2.7"/>
+                    <path d="M0 -33 L-7 -41 Q-8 -44 -5 -52 L0 -48 Z" fill="#b13d25" stroke="#53261c" strokeWidth=".8"/>
+                    <path d="M0 -33 L7 -42 Q8 -45 5 -52 L0 -48 Z" fill="#f07744" stroke="#783521" strokeWidth=".8"/>
+                    <path d="M0 -33 L-1.5 -44 L0 -53 L1.5 -46Z" fill="#ffe1aa"/>
+                  </g>
                 </g>
               </g>
             );

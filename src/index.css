@@ -115,3 +115,14 @@
     animation: none;
   }
 }
+.board-stage { background: radial-gradient(ellipse at 42% 34%, #fffcf5 0%, #f3eddf 64%, #ded9c8 100%); }
+.impact-call { pointer-events:none; position:absolute; z-index:2; left:50%; top:53%; width:max-content; max-width:91%; padding:.45rem 1.65rem .65rem; border:1px solid #d6b77c; border-radius:1rem; text-align:center; color:#fff6de; background:#12392ef5; box-shadow:0 6px 24px #081f1640; animation:impact-call 1.65s both; }
+.impact-call strong {display:block; font:800 clamp(2.4rem,11vw,4.4rem)/1 "Barlow Condensed",sans-serif; text-transform:uppercase; color:#ffdc91; }
+.impact-call span { display:block; font:600 .94rem/1.2 Barlow,sans-serif; margin-top:.22rem; overflow-wrap:anywhere; }
+@keyframes impact-call { 0% { opacity:0; transform:translate(-50%,-38%) scale(.78); } 16%,78% {opacity:1;transform:translate(-50%,-50%) scale(1);} 100% {opacity:0;transform:translate(-50%,-65%);} }
+@media (prefers-reduced-motion:no-preference) {
+ .animate-dart-stick {animation:dart-arrival .37s both; }
+ @keyframes dart-arrival {0%{opacity:0;transform:translate(40px,-76px) scale(1.45)} 39%{opacity:1;transform:none} 52%{transform:rotate(-8deg)} 69%{transform:rotate(4deg)} 86%{transform:rotate(-2deg)} 100%{transform:none}}
+}
+@media (prefers-reduced-motion:reduce) {.impact-call{animation:none;transform:translate(-50%,-50%)}}
+@media (max-height:700px) {footer .min-h-\[48px\]{min-height:36px;} .board-stage{padding-block:0;}}

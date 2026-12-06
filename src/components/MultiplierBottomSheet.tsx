@@ -6,7 +6,7 @@ import { DartMultiplier, DartTarget, GameState } from '../types/darts';
 interface MultiplierBottomSheetProps {
   gameState: GameState;
   selectedTarget: DartTarget | null;
-  onConfirm: (target: DartTarget, multiplier: DartMultiplier) => void;
+  onConfirm: (target: DartTarget, multiplier: DartMultiplier, ring?: "SINGLE_INNER" | "SINGLE_OUTER") => void;
   onCancel: () => void;
 }
 
@@ -152,7 +152,7 @@ export const MultiplierBottomSheet: React.FC<MultiplierBottomSheetProps> = ({
 
   const activeTeam = gameState.teams[gameState.activeTeamIndex];
   const isBull = selectedTarget === 25;
-  const multipliers: DartMultiplier[] = isBull ? [1, 2] : [1, 2, 3];
+  const multipliers: DartMultiplier[] = isBull ? [1, 2] : [1, 1, 2, 3];
   const options = multipliers.map((m) => buildOptionPreview(gameState, selectedTarget, m));
 
   return (
@@ -194,8 +194,8 @@ export const MultiplierBottomSheet: React.FC<MultiplierBottomSheetProps> = ({
         </div>
 
         {/* Multiplier Options with Resulting Score */}
-        <div className={`grid gap-2.5 ${isBull ? 'grid-cols-2' : 'grid-cols-3'}`}>
-          {options.map((opt) => {
+        <div className={`grid gap-2.5 ${'grid-cols-2'}`}>
+          {options.map((opt, index) => {
             const btnStyle =
               opt.tone === 'win'
                 ? 'bg-vermilion text-paper border-vermilion-deep'
@@ -207,13 +207,13 @@ export const MultiplierBottomSheet: React.FC<MultiplierBottomSheetProps> = ({
 
             return (
               <button
-                key={opt.multiplier}
+                key={index}
                 type="button"
-                onClick={() => onConfirm(selectedTarget, opt.multiplier)}
+                onClick={() => onConfirm(selectedTarget, opt.multiplier, index === 0 ? 'SINGLE_INNER' : 'SINGLE_OUTER')}
                 className={`min-h-[92px] px-2.5 py-2.5 rounded-2xl border-2 flex flex-col items-center justify-center gap-1 active:scale-[0.97] transition-transform cursor-pointer ${btnStyle}`}
               >
                 <span className="font-display-tabular text-4xl font-extrabold leading-none">
-                  {opt.title}
+                  {opt.title}{!isBull && opt.multiplier === 1 && <small className="ml-1 text-lg">{index === 0 ? 'Interior' : 'Exterior'}</small>}
                 </span>
                 <span className="font-mono text-xs font-bold opacity-80 tabular-nums">
                   {opt.pointsLabel}
