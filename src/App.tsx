@@ -69,9 +69,6 @@ export default function App() {
   });
 
   const [selectedTarget, setSelectedTarget] = useState<DartTarget | null>(null);
-  const [singleRingHint, setSingleRingHint] = useState<'SINGLE_INNER' | 'SINGLE_OUTER'>(
-    'SINGLE_OUTER'
-  );
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -145,15 +142,13 @@ export default function App() {
   };
 
   const handleSelectNumber = (
-    target: Exclude<DartTarget, 0 | 25>,
-    hint: 'SINGLE_INNER' | 'SINGLE_OUTER'
+    target: Exclude<DartTarget, 0 | 25>
   ) => {
     if (!gameState || gameState.status === 'FINISHED' || gameState.currentTurn.turnEnded) {
       return;
     }
     if (soundEnabled) prepareSounds();
     setSelectedTarget(target);
-    setSingleRingHint(hint);
   };
 
   const handleSelectBull = () => {
@@ -164,14 +159,16 @@ export default function App() {
     setSelectedTarget(25);
   };
 
-  const handleThrowDart = (target: DartTarget, multiplier: DartMultiplier, ring = singleRingHint) => {
+  const handleThrowDart = (target: DartTarget, multiplier: DartMultiplier) => {
     if (!gameState || gameState.status === 'FINISHED' || gameState.currentTurn.turnEnded) {
       return;
     }
     const nextState = applyDartThrow(gameState, {
       target,
       multiplier,
-      preferredSingleRing: target >= 1 && target <= 20 ? ring : undefined,
+      preferredSingleRing: target >= 1 && target <= 20 && multiplier === 1
+        ? (Math.random() < 0.5 ? 'SINGLE_INNER' : 'SINGLE_OUTER')
+        : undefined,
     });
     const lastDart = nextState.currentTurn.darts[nextState.currentTurn.darts.length - 1];
 

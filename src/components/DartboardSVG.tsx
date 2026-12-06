@@ -7,8 +7,7 @@ interface DartboardSVGProps {
   currentTurnDarts: DartThrow[];
   disabled?: boolean;
   onSelectNumber: (
-    target: Exclude<DartTarget, 0 | 25>,
-    singleRingHint: 'SINGLE_INNER' | 'SINGLE_OUTER'
+    target: Exclude<DartTarget, 0 | 25>
   ) => void;
   onSelectBull: () => void;
 }
@@ -111,11 +110,10 @@ export const DartboardSVG: React.FC<DartboardSVGProps> = ({
   onSelectBull,
 }) => {
   const handleSectorActivate = (
-    target: Exclude<DartTarget, 0 | 25>,
-    hint: 'SINGLE_INNER' | 'SINGLE_OUTER'
+    target: Exclude<DartTarget, 0 | 25>
   ) => {
     if (disabled) return;
-    onSelectNumber(target, hint);
+    onSelectNumber(target);
   };
 
   const handleBullActivate = () => {
@@ -177,11 +175,11 @@ export const DartboardSVG: React.FC<DartboardSVGProps> = ({
                 role="button"
                 tabIndex={disabled ? -1 : 0}
                 aria-label={`Número ${num}`}
-                onClick={() => handleSectorActivate(targetNum, 'SINGLE_OUTER')}
+                onClick={() => handleSectorActivate(targetNum)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
-                    handleSectorActivate(targetNum, 'SINGLE_OUTER');
+                    handleSectorActivate(targetNum);
                   }
                 }}
               />
@@ -192,7 +190,7 @@ export const DartboardSVG: React.FC<DartboardSVGProps> = ({
                 stroke="#C4B697"
                 strokeWidth="1.15"
                 className={disabled ? 'cursor-default' : 'cursor-pointer active:brightness-125'}
-                onClick={() => handleSectorActivate(targetNum, 'SINGLE_INNER')}
+                onClick={() => handleSectorActivate(targetNum)}
               />
 
               <path
@@ -201,7 +199,7 @@ export const DartboardSVG: React.FC<DartboardSVGProps> = ({
                 stroke="#C4B697"
                 strokeWidth="1.15"
                 className={disabled ? 'cursor-default' : 'cursor-pointer active:brightness-125'}
-                onClick={() => handleSectorActivate(targetNum, 'SINGLE_OUTER')}
+                onClick={() => handleSectorActivate(targetNum)}
               />
 
               <path
@@ -210,7 +208,7 @@ export const DartboardSVG: React.FC<DartboardSVGProps> = ({
                 stroke="#C4B697"
                 strokeWidth="1.15"
                 className={disabled ? 'cursor-default' : 'cursor-pointer active:brightness-125'}
-                onClick={() => handleSectorActivate(targetNum, 'SINGLE_OUTER')}
+                onClick={() => handleSectorActivate(targetNum)}
               />
 
               <path
@@ -219,7 +217,7 @@ export const DartboardSVG: React.FC<DartboardSVGProps> = ({
                 stroke="#C4B697"
                 strokeWidth="1.15"
                 className={disabled ? 'cursor-default' : 'cursor-pointer active:brightness-125'}
-                onClick={() => handleSectorActivate(targetNum, 'SINGLE_OUTER')}
+                onClick={() => handleSectorActivate(targetNum)}
               />
 
               {isSelected && (
