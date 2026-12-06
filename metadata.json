@@ -1,0 +1,6 @@
+{
+  "name": "La Doble",
+  "description": "Marcador de dardos 301, 501 y Cricket con diana reglamentaria interactiva.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

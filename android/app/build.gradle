@@ -1,0 +1,13 @@
+plugins { id 'com.android.application' version '9.5.1' }
+android {
+    namespace 'es.ladoble.marcador'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'es.ladoble.marcador'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+    sourceSets.main.assets.srcDir '../../dist'
+}
