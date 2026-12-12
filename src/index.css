@@ -176,3 +176,4 @@
 button:focus-visible,input:focus-visible,select:focus-visible {outline:3px solid #cf873d;outline-offset:2px;}
 @media(max-width:350px){.club-masthead{padding-inline:.5rem}.club-masthead nav button{padding-inline:.25rem}.club-wordmark{font-size:1.65rem;}}
 .finish-match { width:100%; min-height:52px; border-radius:3px; background:#ad3728; color:white; font-weight:700; cursor:pointer; }
+.heat-scale{display:flex;align-items:center;justify-content:center;gap:.45rem;margin:.5rem 0 1rem}.heat-scale i{width:3.5rem;height:.55rem;border-radius:4px;background:linear-gradient(90deg,#784337,#ff862c,#fff397)}
