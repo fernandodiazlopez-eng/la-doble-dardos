@@ -131,3 +131,47 @@
 .profile-page{padding:1rem;display:grid;gap:.8rem}.profile-page h1,.club-card h2,.club-stats h3,.club-card summary{font-family:"Barlow Condensed",sans-serif;font-weight:800}.profile-page h1{font-size:2.4rem;line-height:1}.profile-page p,.club-stats p,.profile-picker p{font-size:.85rem;color:#526455}
 .club-card{background:#fcf8ed;border:1px solid #d5cebc;border-radius:1rem;padding:1rem;display:grid;gap:.65rem}.club-card summary{cursor:pointer;font-size:1.35rem}.club-card h2{font-size:2rem}.club-card select,.profile-page input,.profile-picker input{width:100%;font-size:1rem;padding:.65rem;background:white;border-radius:.6rem;border:1px solid #b6bdaf;margin-top:.25rem}
 .profile-page label{display:block;font-weight:700}.profile-page button{border-radius:.6rem;background:#184032;color:#fff5da}.profile-list{display:flex;flex-wrap:wrap;gap:.4rem}.profile-list button[aria-pressed=true]{background:#9e3929}.club-metrics{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}.club-metrics div{background:#173d30;color:#f6ead1;padding:.7rem;border-radius:.6rem;font-size:.8rem}.club-metrics b{display:block;font:800 2.4rem/1 "Barlow Condensed",sans-serif}.club-stats h3{margin-top:1rem;font-size:1.5rem}.heat-board{aspect-ratio:1;max-width:330px;margin:.5rem auto}.hit-row{display:grid;grid-template-columns:3rem 1fr 2rem;align-items:center;gap:.4rem;font-size:.84rem;padding:.15rem 0}.hit-row b{text-align:right}.hit-track{display:flex;height:.65rem;background:#e8e4d7;border-radius:.2rem;overflow:hidden}.hit-track i,.chart-key i{background:#8c714a}.hit-track i:nth-child(2),.chart-key i:nth-of-type(2){background:#197349}.hit-track i:nth-child(3),.chart-key i:nth-of-type(3){background:#bf3e32}.chart-key{display:flex;align-items:center;gap:.4rem;margin-bottom:.6rem}.chart-key i{width:.65rem;height:.65rem;border-radius:.12rem}.profile-picker{font-size:.8rem}.profile-picker>span{color:#566453}.profile-picker button{color:#20553e;text-decoration:underline}.profile-picker>div{background:#fffaf0;border-radius:.6rem;padding:.5rem}input.flex-1{min-width:0}
+
+/* Printed score sheet and baize playing surface. */
+:root {
+  --color-paper:#f2ecdc; --color-paper-card:#faf6eb; --color-paper-deep:#e5dfce;
+  --color-bottle:#23372f; --color-bottle-deep:#202b27; --color-led-cream:#fff6e2;
+  --color-vermilion:#ad3728; --color-vermilion-deep:#82291e;
+}
+.club-paper-surface {background:#f2ecdc;box-shadow:0 0 0 1px #18261f;}
+.club-electronic-panel {background:#26372f;box-shadow:none;}
+.club-masthead {background:#f2ecdc;color:#23372f;min-height:68px;border-bottom:3px double #435248;padding-inline:1rem;}
+.club-wordmark {display:inline-flex;align-items:center;gap:.45rem;color:#20352c;font:italic 800 clamp(1.7rem,8vw,2.4rem)/1 "Barlow Condensed",sans-serif;letter-spacing:-.055em;text-transform:uppercase;white-space:nowrap;}
+.club-wordmark:before {content:"";width:.63em;height:.72em;transform:skew(-17deg);border-inline:.18em solid #ac392b;}
+.club-masthead nav {gap:.25rem;}
+.club-masthead nav button {color:#273a30;background:transparent;border-radius:0;text-transform:none;font-size:1.04rem;letter-spacing:0;border-bottom:2px solid #a93c2b;padding-inline:.38rem;}
+.setup-slip,.profile-page {padding-inline:clamp(.85rem,4vw,1.35rem);}
+.setup-slip .club-link {background:transparent;color:#253a30;border-bottom:1px solid #a8ad9d;padding:.15rem 0 .65rem;border-radius:0;}
+.setup-slip .club-link span {color:#57665b;font-family:Barlow,sans-serif;font-weight:500;}
+.slip-section {border:0;border-top:2px solid #26372f;border-radius:0;background:transparent;padding:.65rem 0 .2rem;}
+.slip-section h2 {border:0;padding:0;letter-spacing:-.018em;font-size:1.9rem;text-transform:none;line-height:1.1;}
+.mode-key {display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:.3rem;min-height:76px;padding:.65rem .85rem;border:1px solid #889489;border-radius:3px;box-shadow:none;position:relative;}
+.mode-key strong {font:800 clamp(1.8rem,8vw,2.5rem)/.95 "Barlow Condensed",sans-serif;letter-spacing:-.045em;}
+.mode-key small {font:500 .74rem/1.05 Barlow,sans-serif;text-transform:none;letter-spacing:0;}
+.mode-key[aria-pressed=true] {border-color:#253b30;background:#253b30;color:#fff4de;}
+.mode-key[aria-pressed=true]:after {content:"";position:absolute;right:9px;top:10px;width:7px;height:7px;background:#edba79;border-radius:50%;}
+.setup-slip input,.profile-page input,.club-card select {border-radius:2px!important;box-shadow:none;border-color:#aaa994;}
+.setup-slip .rounded-xl,.setup-slip .rounded-lg,.setup-slip .rounded-2xl,.profile-list button,.profile-page button,.club-card {border-radius:3px;}
+.setup-slip .start-match {background:#a93428;box-shadow:3px 3px 0 #513d30;border:1px solid #803229;text-align:left;padding-left:1rem;font-style:italic;letter-spacing:-.015em;}
+.start-match:after {content:"→";float:right;padding-right:.3rem;}
+.score-head {border-top:4px solid #a93c2b;border-bottom:3px double #96876a;padding-inline:1rem;}
+.score-head .font-display-tabular {letter-spacing:-.025em;}
+.score-head button,.score-slip button,.ring-slip button {border-radius:3px;}
+.board-stage {background-color:#355245;background-image:repeating-linear-gradient(45deg,transparent 0 3px,#17322523 3px 4px);border-inline:1px solid #263d32;}
+.board-stage svg {filter:drop-shadow(0 3px 3px #16271d88);}
+.score-slip {border-top:4px double #b2a488;}
+.score-slip .grid:first-of-type>div {border-radius:2px;}
+.ring-slip {border-radius:8px 8px 0 0;border-top:4px solid #cfab72;}
+.impact-call {border-radius:2px;background:#fff0d6;color:#413c30;border:3px double #9b3429;box-shadow:3px 4px 0 #18231e77;}
+.impact-call strong {color:#a73527;font-style:italic;letter-spacing:-.035em;}
+.club-card {box-shadow:none;border:0;border-top:2px solid #35483a;background:#faf5e8;}
+.club-metrics {gap:0;border-top:1px solid #929c8c;border-bottom:1px solid #929c8c;}
+.club-metrics div {background:transparent;color:#26382d;border-radius:0;}
+.club-metrics div+div {border-left:1px solid #929c8c;}
+button:focus-visible,input:focus-visible,select:focus-visible {outline:3px solid #cf873d;outline-offset:2px;}
+@media(max-width:350px){.club-masthead{padding-inline:.5rem}.club-masthead nav button{padding-inline:.25rem}.club-wordmark{font-size:1.65rem;}}

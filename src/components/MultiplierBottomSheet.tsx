@@ -166,7 +166,7 @@ export const MultiplierBottomSheet: React.FC<MultiplierBottomSheetProps> = ({
       onClick={onCancel}
     >
       <div
-        className="w-full max-w-[520px] club-electronic-panel text-led-cream rounded-t-3xl border-t border-brass/40 px-4 pt-2.5 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] shadow-2xl animate-sheet-up"
+        className="ring-slip w-full max-w-[520px] club-electronic-panel text-led-cream rounded-t-3xl border-t border-brass/40 px-4 pt-2.5 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] shadow-2xl animate-sheet-up"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Drag handle */}

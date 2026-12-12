@@ -253,9 +253,9 @@ export default function App() {
       <div className="w-full max-w-[520px] mx-auto min-h-[100dvh] club-paper-surface text-bottle flex flex-col safe-px">
         {/* SETUP & SUMMARY HEADER (Play mode uses unified electronic TurnHeader with zero top nav bar) */}
         {view !== 'PLAY' && (
-          <header className="club-electronic-panel text-led-cream safe-pt border-b border-brass/35 px-3.5 pb-2.5 pt-2.5 flex items-center justify-between gap-3">
+          <header className="club-masthead club-electronic-panel text-led-cream safe-pt border-b border-brass/35 px-3.5 pb-2.5 pt-2.5 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
-              <span className="font-display-tabular text-2xl font-extrabold tracking-wide uppercase text-led-cream whitespace-nowrap">
+              <span className="club-wordmark">
                 La Doble
               </span>
               <OfflineStatusText />
@@ -330,7 +330,7 @@ export default function App() {
             </main>
 
             {/* 3. Bottom Thumb Dock: 3 Impacts + Safe Controls */}
-            <footer className="shrink-0 club-electronic-panel text-led-cream border-t border-brass/35 px-2.5 pt-2 pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))] space-y-2">
+            <footer className="score-slip shrink-0 club-electronic-panel text-led-cream border-t border-brass/35 px-2.5 pt-2 pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))] space-y-2">
               {isFinished && winnerTeam && (
                 <div className="flex items-center justify-between gap-2 px-1">
                   <div className="flex items-center gap-2 min-w-0">

@@ -96,7 +96,7 @@ export const TurnHeader: React.FC<TurnHeaderProps> = ({ state, onOpenMenu }) => 
     : state.currentTurn.darts.reduce((sum, d) => sum + d.points, 0);
 
   return (
-    <header className="club-electronic-panel text-led-cream safe-pt border-b border-brass/35 px-3 pb-2.5 pt-2">
+    <header className="score-head club-electronic-panel text-led-cream safe-pt border-b border-brass/35 px-3 pb-2.5 pt-2">
       {/* Top Row: Active Turn Player & Giant Score + Rivals + Compact Menu Button */}
       <div className="flex items-start justify-between gap-2.5">
         {/* Active Player / Team Block (Single source of truth, zero duplication) */}
