@@ -177,3 +177,4 @@ button:focus-visible,input:focus-visible,select:focus-visible {outline:3px solid
 @media(max-width:350px){.club-masthead{padding-inline:.5rem}.club-masthead nav button{padding-inline:.25rem}.club-wordmark{font-size:1.65rem;}}
 .finish-match { width:100%; min-height:52px; border-radius:3px; background:#ad3728; color:white; font-weight:700; cursor:pointer; }
 .heat-scale{display:flex;align-items:center;justify-content:center;gap:.45rem;margin:.5rem 0 1rem}.heat-scale i{width:3.5rem;height:.55rem;border-radius:4px;background:linear-gradient(90deg,#784337,#ff862c,#fff397)}
+.home-menu{display:grid;align-content:start;gap:1rem;padding:1.4rem 1rem}.home-menu h1{font:800 2.45rem/1.1 "Barlow Condensed",sans-serif;border-bottom:3px double #35483a;padding-bottom:.7rem}.home-menu>.club-link{min-height:64px;border-radius:3px;padding:1rem;font:700 1.5rem/1 "Barlow Condensed",sans-serif}.home-menu>.new-game{background:#a93428}

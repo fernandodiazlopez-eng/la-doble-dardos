@@ -1,5 +1,5 @@
-import { ProfilePage } from './components/Profiles';
-import { archiveProfileStats } from './engine/profiles';
+import { PastMatches } from './components/Profiles';
+import { matchStats } from './engine/profiles';
 import React, { useEffect, useState } from 'react';
 import {
   ArrowRight,
@@ -45,7 +45,7 @@ import {
   saveSoundEnabled,
 } from './utils/storage';
 
-type AppView = 'SETUP' | 'PLAY' | 'SUMMARY' | 'PROFILES';
+type AppView = 'SETUP' | 'PLAY' | 'SUMMARY' | 'HOME' | 'ARCHIVE';
 
 const DEFAULT_CONFIG: GameConfig = {
   mode: '501',
@@ -64,11 +64,7 @@ export default function App() {
   );
   const [archive, setArchive] = useState<SavedMatchSummary[]>(() => loadMatchArchive());
   const [soundEnabled, setSoundEnabled] = useState<boolean>(() => loadSoundEnabled());
-  const [view, setView] = useState<AppView>(() => {
-    const saved = loadActiveMatch();
-    if (!saved) return 'SETUP';
-    return saved.status === 'FINISHED' ? 'SUMMARY' : 'PLAY';
-  });
+  const [view,setView] = useState<AppView>('HOME');
 
   const [selectedTarget, setSelectedTarget] = useState<DartTarget | null>(null);
   const [menuOpen, setMenuOpen] = useState<boolean | 'confirm'>(false);
@@ -83,6 +79,12 @@ export default function App() {
     const timeout = window.setTimeout(() => setMoment(null), 1650);
     return () => window.clearTimeout(timeout);
   }, [moment]);
+
+  useEffect(() => {
+    if (view !== 'PLAY' || gameState?.status !== 'FINISHED') return;
+    const timeout=window.setTimeout(()=>{setMenuOpen(false);setView('HOME')},1650);
+    return ()=>window.clearTimeout(timeout);
+  },[view,gameState?.status]);
 
   const toggleSound = () => {
     const enabled = !soundEnabled;
@@ -103,6 +105,9 @@ export default function App() {
       participantMode: finishedState.config.participantMode,
       winnerTeamName: winner?.name ?? 'Sin ganador',
       roundsPlayed: finishedState.roundNumber,
+      playerStats: finishedState.teams.flatMap(team=>team.members.map(member=>({
+        id:member.id,name:member.name,stats:matchStats(finishedState,member.id)
+      }))),
       teamResults: stats.map((s) => ({
         teamName: s.teamName,
         score: s.currentScore,
@@ -125,12 +130,12 @@ export default function App() {
     setGameState(finished);
     setMenuOpen(false);
     setMoment(null);
-    setView('SUMMARY');
+    setView('HOME');
   };
 
   const handleStartMatch = (config: GameConfig) => {
     setMoment(null);
-    if (gameState) archiveProfileStats(gameState);
+    if (gameState?.status === 'PLAYING') archiveFinishedMatch({...gameState,status:'FINISHED',finishedAt:Date.now()});
     saveLastConfig(config);
     setLastConfig(config);
     const fresh = createInitialGameState(config);
@@ -275,36 +280,29 @@ export default function App() {
               <OfflineStatusText />
             </div>
 
-            <nav aria-label="Navegación" className="flex items-center gap-2 shrink-0">
-              {gameState && (
-                <button
-                  type="button"
-                  onClick={() => setView('PLAY')}
-                  className="min-h-[44px] px-3 rounded-xl bg-vermilion text-paper font-display-tabular text-lg font-extrabold uppercase tracking-wide cursor-pointer whitespace-nowrap shrink-0"
-                >
-                  Diana
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => setView(view === 'SETUP' ? 'SUMMARY' : 'SETUP')}
-                className="min-h-[44px] px-3 rounded-xl bg-white/10 text-led-cream font-display-tabular text-lg font-bold uppercase tracking-wide cursor-pointer whitespace-nowrap shrink-0"
-              >
-                {view === 'SETUP' ? 'Resumen' : 'Nueva'}
-              </button>
-            </nav>
+            {view !== 'HOME' && <nav aria-label="Navegación"><button onClick={()=>setView('HOME')}>Menú principal</button></nav>}
           </header>
         )}
 
-        {view === 'PROFILES' && <ProfilePage state={gameState}/>}
+        {view === 'HOME' && <main className="home-menu">
+          <h1>Menú principal</h1>
+          {gameState?.status === 'PLAYING' && <button className="club-link" onClick={()=>setView('PLAY')}>Reanudar partida <ArrowRight/></button>}
+          <button className="club-link new-game" onClick={()=>setView('SETUP')}>Nueva partida <PlusCircle/></button>
+          <button className="club-link" onClick={()=>setView('ARCHIVE')}>Estadísticas <BarChart3/></button>
+          <PWAInstallButton variant="banner"/>
+        </main>}
+        {view === 'ARCHIVE' && <main className="home-menu"><h1>Estadísticas</h1>
+          <PastMatches archive={archive.map(entry=>entry.playerStats || entry.id!==gameState?.id ? entry : {
+            ...entry,playerStats:gameState.teams.flatMap(team=>team.members.map(m=>({id:m.id,name:m.name,stats:matchStats(gameState,m.id)})))
+          })}/>
+        </main>}
         {view === 'SETUP' && (
           <main className="flex-1 overflow-y-auto">
             <SetupScreen
-              initialConfig={lastConfig}
+              initialConfig={{...DEFAULT_CONFIG,mode:lastConfig.mode,doubleOut:lastConfig.doubleOut}}
               hasActiveMatch={Boolean(gameState && gameState.status === 'PLAYING')}
               onStartMatch={handleStartMatch}
               onResumeMatch={() => setView('PLAY')}
-              onProfiles={() => setView('PROFILES')}
             />
           </main>
         )}
@@ -562,12 +560,12 @@ export default function App() {
                     type="button"
                     onClick={() => {
                       setMenuOpen(false);
-                      setView('SETUP');
+                      setView('HOME');
                     }}
                     className="w-full min-h-[52px] px-4 rounded-xl bg-paper border border-bottle/20 text-bottle font-bold text-base flex items-center gap-3 cursor-pointer"
                   >
                     <PlusCircle className="w-5 h-5 text-vermilion" />
-                    <span>Nueva partida / Equipos</span>
+                    <span>Menú principal</span>
                   </button>
 
                   <PWAInstallButton variant="menu" />

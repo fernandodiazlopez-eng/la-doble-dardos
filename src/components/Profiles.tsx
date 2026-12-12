@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { DartboardSVG } from './DartboardSVG';
-import { combine, emptyStats, matchStats, readClub, saveClub, type HitStats, type Profile } from '../engine/profiles';
-import type { GameState, Member } from '../types/darts';
+import { combine, emptyStats, matchStats, type HitStats } from '../engine/profiles';
+import type { GameState, SavedMatchSummary } from '../types/darts';
 
 export function HitChart({stats}:{stats:HitStats}) {
   return <section className="club-stats">
@@ -28,39 +28,22 @@ export function MatchCharts({state}:{state:GameState}) {
     <HitChart stats={stats}/>
   </section>;
 }
-export function ProfilePage({state}:{state:GameState|null}) {
-  const [club,setClub]=useState(readClub);
-  const [search,setSearch]=useState('');
-  const [name,setName]=useState('');
-  const [error,setError]=useState('');
-  const [chosen,setChosen]=useState('');
-  const profile=club.profiles.find(p=>p.id===chosen);
-  const create=(e:React.FormEvent)=>{
-    e.preventDefault();
-    const clean=name.trim();
-    if (!clean) return;
-    if (club.profiles.some(p=>p.name.toLocaleLowerCase()===clean.toLocaleLowerCase())) {setError('Ya existe un perfil con ese nombre.');return;}
-    const p={id:'perfil_'+crypto.randomUUID(), name:clean, totals:emptyStats()};
-    const updated={...club,profiles:[...club.profiles,p]};
-    saveClub(updated);setClub(updated);setName('');setSearch('');setChosen(p.id);setError('');
-  };
-  return <main className="profile-page"><h1>Jugadores del club</h1><p>Perfiles e historial guardados en este dispositivo.</p>
-    <form className="club-card" onSubmit={create}><label>Crear perfil permanente<input required maxLength={60} value={name} onChange={e=>setName(e.target.value)} placeholder="Nombre del jugador"/></label><button>Crear perfil</button>{error&&<p role="alert">{error}</p>}</form>
-    <label>Buscar jugador<input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar por nombre"/></label>
-    <div className="profile-list">{club.profiles.filter(p=>p.name.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())).map(p=><button key={p.id} aria-pressed={p.id===chosen} onClick={()=>setChosen(p.id)}>{p.name}</button>)}</div>
-    {profile&&<div className="club-card"><h2>{profile.name}</h2><HitChart stats={combine(profile.totals,club.lastArchived===state?.id?emptyStats():matchStats(state,profile.id))}/></div>}
-  </main>;
-}
-export function ProfilePicker({member,profiles,used,onPick}:{member:Member;profiles:Profile[];used:string[];onPick:(m:Member)=>void}) {
-  const [open,setOpen]=useState(false);
-  const [q,setQ]=useState('');
-  const saved=profiles.some(p=>p.id===member.id);
-  return <div className="profile-picker"><span>{saved?'Permanente':'Temporal'}</span>
-    <button type="button" onClick={()=>setOpen(!open)}>{open?'Cerrar':'Elegir perfil'}</button>
-    {open&&<div><input autoFocus type="search" aria-label="Buscar perfil guardado" placeholder="Buscar perfil guardado" value={q} onChange={e=>setQ(e.target.value)}/>
-      {profiles.filter(p=>!used.includes(p.id)&&p.name.toLocaleLowerCase().includes(q.trim().toLocaleLowerCase())).map(p=><button key={p.id} type="button" onClick={()=>{onPick(p);setOpen(false);setQ('')}}>{p.name}</button>)}
-      {!profiles.length&&<p>Crea un perfil en Jugadores del club.</p>}
-      {saved&&<button type="button" onClick={()=>{onPick({id:crypto.randomUUID(),name:member.name});setOpen(false)}}>Usar como temporal</button>}
-    </div>}
-  </div>;
+
+export function PastMatches({archive}:{archive:SavedMatchSummary[]}) {
+  const [matchId,setMatchId]=useState(archive[0]?.id ?? '');
+  const match=archive.find(item=>item.id===matchId);
+  const [player,setPlayer]=useState('');
+  if (!match) return <p className="club-card">Aquí verás las estadísticas cuando termines tu primera partida.</p>;
+  const players=match.playerStats;
+  const stats=players?.find(p=>p.id===player)?.stats ?? players?.reduce((sum,p)=>combine(sum,p.stats),emptyStats());
+  return <section className="club-card">
+    <label>Partida<select value={matchId} onChange={e=>{setMatchId(e.target.value);setPlayer('')}}>
+      {archive.map(m=><option key={m.id} value={m.id}>{new Date(m.finishedAt).toLocaleString('es-ES')} · {m.mode} · {m.teamResults.map(t=>t.teamName).join(' / ')}</option>)}
+    </select></label>
+    {players && stats ? <>
+      <label>Jugador<select value={player} onChange={e=>setPlayer(e.target.value)}>
+        <option value="">Toda la partida</option>{players.map(p=><option value={p.id} key={p.id}>{p.name}</option>)}
+      </select></label><HitChart stats={stats}/>
+    </> : <p>Esta partida se guardó con una versión anterior. Solo se conserva el resultado: {match.teamResults.map(t=>t.teamName+' '+t.score).join(' · ')}.</p>}
+  </section>;
 }

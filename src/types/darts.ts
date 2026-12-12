@@ -160,6 +160,7 @@ export interface TeamStats {
 }
 
 export interface SavedMatchSummary {
+  playerStats?: Array<{ id: string; name: string; stats: import('../engine/profiles').HitStats }>;
   id: string;
   createdAt: number;
   finishedAt: number;
