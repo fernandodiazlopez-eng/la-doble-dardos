@@ -121,8 +121,8 @@
 .impact-call span { display:block; font:600 .94rem/1.2 Barlow,sans-serif; margin-top:.22rem; overflow-wrap:anywhere; }
 @keyframes impact-call { 0% { opacity:0; transform:translate(-50%,-38%) scale(.78); } 16%,78% {opacity:1;transform:translate(-50%,-50%) scale(1);} 100% {opacity:0;transform:translate(-50%,-65%);} }
 @media (prefers-reduced-motion:no-preference) {
- .animate-dart-stick {animation:dart-arrival .37s both; }
- @keyframes dart-arrival {0%{opacity:0;transform:translate(40px,-76px) scale(1.45)} 39%{opacity:1;transform:none} 52%{transform:rotate(-8deg)} 69%{transform:rotate(4deg)} 86%{transform:rotate(-2deg)} 100%{transform:none}}
+ .animate-dart-stick {animation:dart-arrival .29s both; }
+ @keyframes dart-arrival {0%{opacity:0;transform:translate(27px,-66px) scale(1.24)} 39%{opacity:1;transform:none} 52%{transform:rotate(-3deg)} 69%{transform:rotate(1.5deg)} 86%{transform:rotate(-.5deg)} 100%{transform:none}}
 }
 @media (prefers-reduced-motion:reduce) {.impact-call{animation:none;transform:translate(-50%,-50%)}}
 @media (max-height:700px) {footer .min-h-\[48px\]{min-height:36px;} .board-stage{padding-block:0;}}

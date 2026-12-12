@@ -295,6 +295,7 @@ export function applyDartThrow(state: GameState, input: DartThrowInput): GameSta
   }
 
   const dartThrow: DartThrow = {
+    poseVersion: 2,
     id: makeId('dart'),
     target,
     multiplier,

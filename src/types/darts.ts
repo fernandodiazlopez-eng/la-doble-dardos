@@ -63,6 +63,7 @@ export interface DartThrowInput {
 }
 
 export interface DartThrow {
+  poseVersion?: 2;
   id: string;
   target: DartTarget;
   multiplier: DartMultiplier;
