@@ -1,4 +1,4 @@
-import { MatchCharts, ProfilePage } from './components/Profiles';
+import { ProfilePage } from './components/Profiles';
 import { archiveProfileStats } from './engine/profiles';
 import React, { useEffect, useState } from 'react';
 import {
@@ -45,7 +45,7 @@ import {
   saveSoundEnabled,
 } from './utils/storage';
 
-type AppView = 'SETUP' | 'PLAY' | 'SUMMARY' | 'PROFILES' | 'HEAT';
+type AppView = 'SETUP' | 'PLAY' | 'SUMMARY' | 'PROFILES';
 
 const DEFAULT_CONFIG: GameConfig = {
   mode: '501',
@@ -296,7 +296,6 @@ export default function App() {
           </header>
         )}
 
-        {view === 'HEAT' && gameState && <main className="px-3 py-4"><MatchCharts state={gameState} onlyMap/></main>}
         {view === 'PROFILES' && <ProfilePage state={gameState}/>}
         {view === 'SETUP' && (
           <main className="flex-1 overflow-y-auto">
@@ -529,11 +528,6 @@ export default function App() {
                     <BarChart3 className="w-5 h-5 text-bottle" />
                     <span>Resumen y estadísticas</span>
                   </button>
-
-                  <button type="button" className="club-link" onClick={()=>{
-                    setMenuOpen(false);
-                    setView('HEAT');
-                  }}>Mapa de calor</button>
 
                   {!isFinished && !turnEnded && (
                     <button

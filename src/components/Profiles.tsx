@@ -3,28 +3,18 @@ import { DartboardSVG } from './DartboardSVG';
 import { combine, emptyStats, matchStats, readClub, saveClub, type HitStats, type Profile } from '../engine/profiles';
 import type { GameState, Member } from '../types/darts';
 
-export function HitChart({stats, onlyMap=false}:{stats:HitStats; onlyMap?:boolean}) {
-  const targets = [...Array.from({length:20},(_,i)=>i+1),25,0];
-  const max = Math.max(1,...Object.values(stats.hits).map(b=>b.reduce((a,n)=>a+n,0)));
+export function HitChart({stats}:{stats:HitStats}) {
   return <section className="club-stats">
     <h3>Mapa de calor</h3>
-    <p>{stats.throws ? `${stats.throws} lanzamientos en la diana virtual` : 'Los impactos aparecerán aquí al registrar los dardos.'}</p>
+    <p>{stats.throws ? 'Posiciones en la diana virtual' : 'Los impactos aparecerán aquí al registrar los dardos.'}</p>
     <div className="heat-board"><DartboardSVG selectedTarget={null} currentTurnDarts={[]} disabled onSelectBull={()=>{}} onSelectNumber={()=>{}} heat={stats.heat}/></div>
     {stats.throws > 0 && <p className="heat-scale">Menor concentración <i aria-hidden="true"/> Mayor</p>}
-    {!onlyMap && <>
-    <div className="club-metrics"><div><b>{stats.points}</b>Puntos totales</div><div><b>{(stats.points/(stats.throws||1)).toLocaleString('es',{maximumFractionDigits:2})}</b>Puntos por dardo</div></div>
-    <h3>Impactos por número</h3><p className="chart-key"><i/>Simple <i/>Doble <i/>Triple</p>
-    {targets.map(target=>{
-      const bins=stats.hits[target]??[0,0,0];
-      return <div key={target} className="hit-row" aria-label={`${target||'Fallo'}: ${bins[0]} simples, ${bins[1]} dobles, ${bins[2]} triples`}>
-        <span>{target===25?'Centro':target||'Fallo'}</span><div className="hit-track">{bins.map((v,i)=><i key={i} style={{width:100*v/max+'%'}} title={String(v)}/>)}</div><b>{bins.reduce((a,n)=>a+n,0)}</b></div>
-    })}
-    </>}
+    <div className="club-metrics"><div><b>{stats.points}</b>Puntos totales</div><div><b>{(stats.points/(stats.throws||1)).toLocaleString('es',{maximumFractionDigits:2})}</b>Media por dardo</div></div>
   </section>;
 }
-export function MatchCharts({state, onlyMap=false}:{state:GameState; onlyMap?:boolean}) {
+export function MatchCharts({state}:{state:GameState}) {
   const members=state.teams.flatMap(team=>team.members);
-  const [chosen,setChosen]=useState('');
+  const [chosen,setChosen]=useState(state.currentTurn.memberId);
   const stats = chosen ? matchStats(state,chosen) : members.reduce(
     (total,member)=>combine(total,matchStats(state,member.id)),emptyStats()
   );
@@ -35,7 +25,7 @@ export function MatchCharts({state, onlyMap=false}:{state:GameState; onlyMap?:bo
         {members.map(member=><option key={member.id} value={member.id}>{member.name}</option>)}
       </select>
     </label>
-    <HitChart stats={stats} onlyMap={onlyMap}/>
+    <HitChart stats={stats}/>
   </section>;
 }
 export function ProfilePage({state}:{state:GameState|null}) {
