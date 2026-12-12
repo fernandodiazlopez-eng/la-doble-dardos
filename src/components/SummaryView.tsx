@@ -1,3 +1,4 @@
+import { MatchCharts } from './Profiles';
 import React from 'react';
 import { RotateCcw, Trophy, ArrowLeft, Trash2 } from 'lucide-react';
 import {
@@ -32,6 +33,7 @@ export const SummaryView: React.FC<SummaryViewProps> = ({
 
   return (
     <div className="px-3 py-4 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] space-y-5">
+      {state && <MatchCharts key={state.id} state={state}/>}
       {state ? (
         <>
           <div

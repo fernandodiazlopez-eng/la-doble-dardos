@@ -1,3 +1,6 @@
+import { ProfilePicker } from './Profiles';
+import { readClub } from '../engine/profiles';
+import type { Member } from '../types/darts';
 import React, { useState } from 'react';
 import { Plus, Trash2, Users, User } from 'lucide-react';
 import { GameConfig, GameMode, ParticipantMode } from '../types/darts';
@@ -8,6 +11,7 @@ interface SetupScreenProps {
   hasActiveMatch: boolean;
   onStartMatch: (config: GameConfig) => void;
   onResumeMatch: () => void;
+  onProfiles: () => void;
 }
 
 let setupIdSeq = 0;
@@ -21,6 +25,7 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
   hasActiveMatch,
   onStartMatch,
   onResumeMatch,
+  onProfiles,
 }) => {
   const [mode, setMode] = useState<GameMode>(initialConfig.mode);
   const [doubleOut, setDoubleOut] = useState<boolean>(initialConfig.doubleOut);
@@ -29,6 +34,14 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
   );
   const [teams, setTeams] = useState(initialConfig.teams);
 
+  const [profiles] = useState(()=>readClub().profiles);
+  const used = teams.flatMap(t=>t.members.map(m=>m.id));
+  const picker = (teamId: string, member: Member) => <ProfilePicker member={member} profiles={profiles} used={used} onPick={picked=>{
+    setTeams(prev=>prev.map(t=>t.id!==teamId?t:{
+      ...t,name:participantMode==='INDIVIDUAL'?picked.name:t.name,
+      members:t.members.map(m=>m.id===member.id?{id:picked.id,name:picked.name}:m)
+    }));
+  }}/>;
   const handleModeChange = (nextMode: GameMode) => {
     setMode(nextMode);
   };
@@ -156,6 +169,7 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
 
   return (
     <div className="px-3 py-4 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] space-y-4">
+      <button type="button" className="club-link" onClick={onProfiles}>Jugadores del club <span>Perfiles y estadísticas →</span></button>
       <PWAInstallButton variant="banner" />
 
       {hasActiveMatch && (
@@ -281,6 +295,7 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
                   </span>
                   <input
                     type="text"
+                    readOnly={participantMode==='INDIVIDUAL' && profiles.some(p=>p.id===team.members[0]?.id)}
                     value={team.name}
                     onChange={(e) => handleTeamNameChange(team.id, e.target.value)}
                     placeholder={
@@ -303,6 +318,7 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
                   )}
                 </div>
 
+                {participantMode === 'INDIVIDUAL' && picker(team.id,team.members[0])}
                 {participantMode === 'TEAMS' && (
                   <div className="pl-6 space-y-2">
                     <div className="flex items-center justify-between">
@@ -321,9 +337,10 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
 
                     <div className="space-y-2">
                       {team.members.map((member, mIdx) => (
-                        <div key={member.id} className="flex items-center gap-1.5">
+                        <div key={member.id}><div className="flex items-center gap-1.5">
                           <input
                             type="text"
+                            readOnly={profiles.some(p=>p.id===member.id)}
                             value={member.name}
                             onChange={(e) =>
                               handleMemberNameChange(team.id, member.id, e.target.value)
@@ -342,7 +359,7 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
                               <Trash2 className="w-4 h-4" />
                             </button>
                           )}
-                        </div>
+                        </div>{picker(team.id,member)}</div>
                       ))}
                     </div>
                   </div>

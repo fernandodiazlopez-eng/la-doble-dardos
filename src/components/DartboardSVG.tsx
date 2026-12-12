@@ -1,11 +1,13 @@
 import React from 'react';
 import { OFFICIAL_BOARD_ORDER } from '../engine/dartsEngine';
-import { BoardRing, DartTarget, DartThrow } from '../types/darts';
+import { dartPose } from '../engine/dartPose';
+import { DartTarget, DartThrow } from '../types/darts';
 
 interface DartboardSVGProps {
   selectedTarget: DartTarget | null;
   currentTurnDarts: DartThrow[];
   disabled?: boolean;
+  heat?: Record<string,number>;
   onSelectNumber: (
     target: Exclude<DartTarget, 0 | 25>
   ) => void;
@@ -50,62 +52,11 @@ function describeAnnularSector(
   ].join(' ');
 }
 
-function getDartLandingCoordinates(
-  dart: DartThrow,
-  dartIndex: number
-): { x: number; y: number } {
-  const spreadAngles = [-0.088, 0, 0.088];
-  const spreadRadii = [-3.5, 2.5, -1];
-  const angleSpread = spreadAngles[dartIndex % 3];
-  const radialSpread = spreadRadii[dartIndex % 3];
-
-  if (dart.ring === 'MISS' || dart.target === 0) {
-    const missAngles = [Math.PI * 0.72, Math.PI * 0.28, Math.PI * 0.86];
-    const r = 191 + (dartIndex % 2) * 5;
-    return polarToCartesian(r, missAngles[dartIndex % 3]);
-  }
-
-  if (dart.ring === 'INNER_BULL') {
-    const bullAngles = [-Math.PI / 3, Math.PI / 3, Math.PI];
-    const r = dartIndex === 0 ? 3 : 7.5;
-    return polarToCartesian(r, bullAngles[dartIndex % 3]);
-  }
-
-  if (dart.ring === 'OUTER_BULL') {
-    const outerBullAngles = [-Math.PI * 0.65, Math.PI * 0.15, Math.PI * 0.8];
-    const r = 23 + (dartIndex % 2) * 2;
-    return polarToCartesian(r, outerBullAngles[dartIndex % 3]);
-  }
-
-  const sectorIdx = OFFICIAL_BOARD_ORDER.indexOf(dart.target);
-  const baseAngle = -Math.PI / 2 + (sectorIdx >= 0 ? sectorIdx : 0) * SECTOR_ANGLE;
-  const angle = baseAngle + angleSpread;
-
-  let baseRadius = 136;
-  switch (dart.ring as BoardRing) {
-    case 'SINGLE_INNER':
-      baseRadius = 64 + radialSpread * 2.2;
-      break;
-    case 'TRIPLE':
-      baseRadius = (R_TRIPLE_INNER + R_TRIPLE_OUTER) / 2 + radialSpread * 0.6;
-      break;
-    case 'SINGLE_OUTER':
-      baseRadius = 136 + radialSpread * 2;
-      break;
-    case 'DOUBLE':
-      baseRadius = (R_DOUBLE_INNER + R_DOUBLE_OUTER) / 2 + radialSpread * 0.6;
-      break;
-    default:
-      baseRadius = 136;
-  }
-
-  return polarToCartesian(baseRadius, angle);
-}
-
 export const DartboardSVG: React.FC<DartboardSVGProps> = ({
   selectedTarget,
   currentTurnDarts,
   disabled = false,
+  heat,
   onSelectNumber,
   onSelectBull,
 }) => {
@@ -291,13 +242,21 @@ export const DartboardSVG: React.FC<DartboardSVGProps> = ({
           />
         )}
 
+        {heat && <g pointerEvents="none">
+          <defs><radialGradient id="hit-glow"><stop stopColor="#fff494"/><stop offset=".45" stopColor="#ff8a28" stopOpacity=".9"/><stop offset="1" stopColor="#ff3614" stopOpacity="0"/></radialGradient></defs>
+          <circle r={R_DOUBLE_OUTER} fill="#071d15" opacity=".55"/>
+          {Object.entries(heat).map(([cell,count])=>{
+            const [x,y]=cell.split(',').map(Number);
+            return <circle key={cell} cx={x} cy={y} r={10+Math.min(16,Math.log2(count+1)*3)} opacity={Math.min(1,.55+Math.log2(count+1)*.12)} fill="url(#hit-glow)"/>;
+          })}
+        </g>}
         <g pointerEvents="none">
-          {currentTurnDarts.map((dart, idx) => {
-            const { x, y } = getDartLandingCoordinates(dart, idx);
+          {currentTurnDarts.map((dart) => {
+            const { x, y, rotation } = dartPose(dart);
             return (
               <g key={dart.id} transform={`translate(${x.toFixed(2)}, ${y.toFixed(2)})`}>
                 <g className="animate-dart-stick">
-                  <g transform={`rotate(${32 + idx * 6})`}>
+                  <g transform={`rotate(${rotation})`}>
                     <path d="M0 0 L-1.1 -12 L1.1 -12 Z" fill="#cad2d4" stroke="#354146" strokeWidth=".45"/>
                     <path d="M-1 -10 Q-3.6 -12 -3 -20 L-2 -28 L2 -28 L3 -20 Q3.6 -12 1 -10Z" fill="url(#tungsten)" stroke="#273539" strokeWidth=".65"/>
                     {[-14,-17,-20,-23,-26].map(y => <path key={y} d={`M-2.2 ${y} h4.4`} stroke="#495352" strokeWidth=".9"/>)}

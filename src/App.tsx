@@ -1,3 +1,5 @@
+import { ProfilePage } from './components/Profiles';
+import { archiveProfileStats } from './engine/profiles';
 import React, { useEffect, useState } from 'react';
 import {
   ArrowRight,
@@ -43,7 +45,7 @@ import {
   saveSoundEnabled,
 } from './utils/storage';
 
-type AppView = 'SETUP' | 'PLAY' | 'SUMMARY';
+type AppView = 'SETUP' | 'PLAY' | 'SUMMARY' | 'PROFILES';
 
 const DEFAULT_CONFIG: GameConfig = {
   mode: '501',
@@ -114,6 +116,7 @@ export default function App() {
 
   const handleStartMatch = (config: GameConfig) => {
     setMoment(null);
+    if (gameState) archiveProfileStats(gameState);
     saveLastConfig(config);
     setLastConfig(config);
     const fresh = createInitialGameState(config);
@@ -201,7 +204,7 @@ export default function App() {
       title = multiplier === 3 ? '¡Triple!' : '¡Doble!';
       detail = target + ' × ' + multiplier;
     }
-    playDartImpactSound(soundEnabled, kind);
+    playDartImpactSound(soundEnabled, kind === 'triple' && target === 20 ? 'bull' : kind);
     setMoment(title ? {id: lastDart.id, title, detail} : null);
 
     setGameState(nextState);
@@ -270,15 +273,16 @@ export default function App() {
               )}
               <button
                 type="button"
-                onClick={() => setView(view === 'SUMMARY' ? 'SETUP' : 'SUMMARY')}
+                onClick={() => setView(view === 'SETUP' ? 'SUMMARY' : 'SETUP')}
                 className="min-h-[44px] px-3 rounded-xl bg-white/10 text-led-cream font-display-tabular text-lg font-bold uppercase tracking-wide cursor-pointer whitespace-nowrap shrink-0"
               >
-                {view === 'SUMMARY' ? 'Nueva' : 'Resumen'}
+                {view === 'SETUP' ? 'Resumen' : 'Nueva'}
               </button>
             </nav>
           </header>
         )}
 
+        {view === 'PROFILES' && <ProfilePage state={gameState}/>}
         {view === 'SETUP' && (
           <main className="flex-1 overflow-y-auto">
             <SetupScreen
@@ -286,6 +290,7 @@ export default function App() {
               hasActiveMatch={Boolean(gameState && gameState.status === 'PLAYING')}
               onStartMatch={handleStartMatch}
               onResumeMatch={() => setView('PLAY')}
+              onProfiles={() => setView('PROFILES')}
             />
           </main>
         )}
@@ -543,6 +548,7 @@ export default function App() {
                     <span>Nueva partida / Equipos</span>
                   </button>
 
+                  <button className="club-link" onClick={()=>{setMenuOpen(false);setView('PROFILES')}}>Jugadores del club</button>
                   <PWAInstallButton variant="menu" />
                 </div>
               </div>
