@@ -1,7 +1,7 @@
 
 
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 import { Plus, Trash2, Users, User } from 'lucide-react';
 
@@ -14,6 +14,7 @@ import { PWAInstallButton } from './PWAInstallButton';
 interface SetupScreenProps {
 
   initialConfig: GameConfig;
+  onConfigChange: (config: GameConfig) => void;
 
   hasActiveMatch: boolean;
 
@@ -41,6 +42,7 @@ function nextSetupId(prefix: string): string {
 export const SetupScreen: React.FC<SetupScreenProps> = ({
 
   initialConfig,
+  onConfigChange,
 
   hasActiveMatch,
 
@@ -64,6 +66,10 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
   const [teams, setTeams] = useState(initialConfig.teams);
 
 
+
+  useEffect(()=>{
+    onConfigChange({mode,doubleOut,participantMode,teams});
+  },[mode,doubleOut,participantMode,teams,onConfigChange]);
 
   const handleModeChange = (nextMode: GameMode) => {
 

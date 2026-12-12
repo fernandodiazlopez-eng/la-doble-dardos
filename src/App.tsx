@@ -62,6 +62,7 @@ export default function App() {
   const [lastConfig, setLastConfig] = useState<GameConfig>(
     () => loadLastConfig() ?? DEFAULT_CONFIG
   );
+  useEffect(()=>saveLastConfig(lastConfig),[lastConfig]);
   const [archive, setArchive] = useState<SavedMatchSummary[]>(() => loadMatchArchive());
   const [soundEnabled, setSoundEnabled] = useState<boolean>(() => loadSoundEnabled());
   const [view,setView] = useState<AppView>('HOME');
@@ -136,7 +137,6 @@ export default function App() {
   const handleStartMatch = (config: GameConfig) => {
     setMoment(null);
     if (gameState?.status === 'PLAYING') archiveFinishedMatch({...gameState,status:'FINISHED',finishedAt:Date.now()});
-    saveLastConfig(config);
     setLastConfig(config);
     const fresh = createInitialGameState(config);
     setGameState(fresh);
@@ -299,7 +299,8 @@ export default function App() {
         {view === 'SETUP' && (
           <main className="flex-1 overflow-y-auto">
             <SetupScreen
-              initialConfig={{...DEFAULT_CONFIG,mode:lastConfig.mode,doubleOut:lastConfig.doubleOut}}
+              initialConfig={lastConfig}
+              onConfigChange={setLastConfig}
               hasActiveMatch={Boolean(gameState && gameState.status === 'PLAYING')}
               onStartMatch={handleStartMatch}
               onResumeMatch={() => setView('PLAY')}
