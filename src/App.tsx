@@ -81,12 +81,6 @@ export default function App() {
     return () => window.clearTimeout(timeout);
   }, [moment]);
 
-  useEffect(() => {
-    if (view !== 'PLAY' || gameState?.status !== 'FINISHED') return;
-    const timeout=window.setTimeout(()=>{setMenuOpen(false);setView('HOME')},1650);
-    return ()=>window.clearTimeout(timeout);
-  },[view,gameState?.status]);
-
   const toggleSound = () => {
     const enabled = !soundEnabled;
     setSoundEnabled(enabled);
@@ -131,7 +125,7 @@ export default function App() {
     setGameState(finished);
     setMenuOpen(false);
     setMoment(null);
-    setView('HOME');
+    setView('SUMMARY');
   };
 
   const handleStartMatch = (config: GameConfig) => {
@@ -406,6 +400,9 @@ export default function App() {
               {/* Thumb Controls: Zero accidental "Pasar turno" during active throws */}
               {isFinished ? (
                 <div className="grid grid-cols-3 gap-2">
+                  <button type="button" className="finish-match col-span-3" onClick={()=>setView('HOME')}>
+                    Volver al menú principal
+                  </button>
                   <button
                     type="button"
                     disabled={gameState.history.length === 0}
