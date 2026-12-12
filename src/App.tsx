@@ -71,7 +71,7 @@ export default function App() {
   });
 
   const [selectedTarget, setSelectedTarget] = useState<DartTarget | null>(null);
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState<boolean | 'confirm'>(false);
 
   useEffect(() => {
     saveActiveMatch(gameState);
@@ -101,7 +101,7 @@ export default function App() {
       mode: finishedState.config.mode,
       doubleOut: finishedState.config.doubleOut,
       participantMode: finishedState.config.participantMode,
-      winnerTeamName: winner?.name ?? 'Ganador',
+      winnerTeamName: winner?.name ?? 'Sin ganador',
       roundsPlayed: finishedState.roundNumber,
       teamResults: stats.map((s) => ({
         teamName: s.teamName,
@@ -112,6 +112,20 @@ export default function App() {
       })),
     };
     setArchive(appendMatchToArchive(summary));
+  };
+
+  const finishEarly = () => {
+    if (!gameState || gameState.status !== 'PLAYING') return;
+    const finished: GameState = {
+      ...gameState, status: 'FINISHED', finishedAt: Date.now(),
+      winnerTeamId: null, history: [],
+      currentTurn: { ...gameState.currentTurn, turnEnded: true },
+    };
+    archiveFinishedMatch(finished);
+    setGameState(finished);
+    setMenuOpen(false);
+    setMoment(null);
+    setView('SUMMARY');
   };
 
   const handleStartMatch = (config: GameConfig) => {
@@ -483,7 +497,7 @@ export default function App() {
                   <div className="w-11 h-1.5 rounded-full bg-bottle/20 mx-auto" />
                   <div className="flex items-center justify-between pb-1">
                     <h2 className="font-display-tabular text-2xl font-extrabold uppercase tracking-wide">
-                      La Doble · Menú
+                      {menuOpen === 'confirm' ? '¿Terminar partida?' : 'La Doble · Menú'}
                     </h2>
                     <button
                       type="button"
@@ -495,6 +509,14 @@ export default function App() {
                     </button>
                   </div>
 
+                  {menuOpen === 'confirm' ? (
+                    <>
+                      <p>Se guardarán las estadísticas de los dardos lanzados.</p>
+                      <button type="button" className="club-link" onClick={()=>setMenuOpen(true)}>Seguir jugando</button>
+                      <button type="button" className="finish-match" onClick={finishEarly}>Confirmar y terminar</button>
+                    </>
+                  ) : (
+                    <>
                   <button
                     type="button"
                     onClick={() => {
@@ -548,8 +570,10 @@ export default function App() {
                     <span>Nueva partida / Equipos</span>
                   </button>
 
-                  <button className="club-link" onClick={()=>{setMenuOpen(false);setView('PROFILES')}}>Jugadores del club</button>
                   <PWAInstallButton variant="menu" />
+                  {!isFinished && <button type="button" className="finish-match" onClick={()=>setMenuOpen('confirm')}>Terminar partida</button>}
+                    </>
+                  )}
                 </div>
               </div>
             )}

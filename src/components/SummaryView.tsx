@@ -63,7 +63,7 @@ export const SummaryView: React.FC<SummaryViewProps> = ({
                 </div>
               ) : (
                 <h2 className="font-display-tabular text-3xl font-extrabold uppercase tracking-wide leading-none">
-                  Resumen de partida
+                  {state.status === 'FINISHED' ? 'Partida terminada' : 'Resumen de partida'}
                 </h2>
               )}
             </div>

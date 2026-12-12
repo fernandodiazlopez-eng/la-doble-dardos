@@ -175,3 +175,4 @@
 .club-metrics div+div {border-left:1px solid #929c8c;}
 button:focus-visible,input:focus-visible,select:focus-visible {outline:3px solid #cf873d;outline-offset:2px;}
 @media(max-width:350px){.club-masthead{padding-inline:.5rem}.club-masthead nav button{padding-inline:.25rem}.club-wordmark{font-size:1.65rem;}}
+.finish-match { width:100%; min-height:52px; border-radius:3px; background:#ad3728; color:white; font-weight:700; cursor:pointer; }
